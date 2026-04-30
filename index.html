@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- ═══════════════════════════════════════════
+     PRIMARY SEO META
+═══════════════════════════════════════════ -->
+<title>DocuGen — Free Formal Document Generator for Foreigners in Japan & USA</title>
+<meta name="description" content="Generate print-ready formal letters in seconds. Bank account denied in Japan? Insurance claim rejected? Residence card renewal refused? DocuGen creates the official document for you in English, Japanese, and Spanish — free.">
+<meta name="keywords" content="
+  bank account denied foreigner Japan,
+  residence card renewal denied appeal,
+  national health insurance backdated Japan,
+  My Number card not received Japan,
+  insurance claim denial appeal letter,
+  freelance invoice template Japan,
+  formal complaint letter Japan foreigner,
+  在留資格更新 却下 異議申立,
+  外国人 銀行口座 開設拒否,
+  国民健康保険 遡及請求 異議申立,
+  OPT delay letter USCIS,
+  HUD housing discrimination complaint,
+  formal document generator AI
+">
+<link rel="canonical" href="https://docugen.app/">
+
+<!-- ═══════════════════════════════════════════
+     OPEN GRAPH (SNS sharing)
+═══════════════════════════════════════════ -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://docugen.app/">
+<meta property="og:title" content="DocuGen — Formal Documents for Foreigners in Japan & USA">
+<meta property="og:description" content="Bank account denied? Insurance rejected? Residence card refused? Generate print-ready official letters in English, Japanese & Spanish — free.">
+<meta property="og:image" content="https://docugen.app/og-image.png">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="es_MX">
+
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="DocuGen — Formal Documents for Foreigners in Japan & USA">
+<meta name="twitter:description" content="Generate print-ready formal complaint & appeal letters in seconds. Free.">
+
+<!-- ═══════════════════════════════════════════
+     STRUCTURED DATA (JSON-LD)
+     → Google Rich Results + FAQ snippets
+═══════════════════════════════════════════ -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "DocuGen",
+  "url": "https://docugen.app",
+  "description": "AI-powered formal document generator for foreigners in Japan and the USA. Creates print-ready complaint letters, insurance appeals, visa renewal appeals, freelance invoices and more in English, Japanese, and Spanish.",
+  "applicationCategory": "BusinessApplication",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "inLanguage": ["en", "ja", "es"],
+  "audience": {
+    "@type": "Audience",
+    "audienceType": "International students, immigrants, foreign workers, freelancers"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Can I use a self-made letter to appeal a bank account denial in Japan?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. There is no legal requirement to use the bank's own form. A formal letter citing your legal rights — sent with a copy of your Residence Card, juminhyo, and enrollment certificate — is fully valid and is often more effective than using the bank's internal form."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What can I do if my residence card renewal was denied in Japan?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "You can file a formal appeal (異議申立) with the Regional Immigration Services Bureau within the specified period. The appeal must include written grounds for the objection and any supporting evidence such as medical certificates or employment records."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I dispute backdated National Health Insurance premiums in Japan?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. If you were not properly informed of the enrollment obligation upon arrival, you can submit a formal request for reduction or waiver of backdated premiums to your local ward or city office. Many municipalities have discretion to waive or reduce premiums where administrative notification was lacking."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I appeal an insurance claim denial in the USA?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Send a formal Demand Letter via USPS Certified Mail with Return Receipt to your insurer's claims department. Cite the specific policy language that supports your claim. If denied again, file a complaint with your State Department of Insurance and the Consumer Financial Protection Bureau (CFPB)."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What languages does DocuGen support?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "DocuGen currently generates documents in English, Japanese, and Spanish. The output language matches the language you use to describe your situation."
+      }
+    }
+  ]
+}
+</script>
+
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a0f;
+  --surface:rgba(240,237,232,0.05);
+  --border:rgba(240,237,232,0.1);
+  --text:#f0ede8;
+  --muted:rgba(240,237,232,0.55);
+  --gold:#c9a96e;
+  --gold-dark:#8b6914;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Georgia',serif;min-height:100vh;line-height:1.6}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse 90% 60% at 50% -5%,#1a1035 0%,transparent 65%),
+             radial-gradient(ellipse 50% 40% at 90% 90%,#0d1a2d 0%,transparent 60%)}
+
+/* NAV */
+nav{position:relative;z-index:10;display:flex;justify-content:space-between;align-items:center;
+    padding:18px 40px;border-bottom:1px solid var(--border);max-width:1200px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:700;letter-spacing:-.02em;color:var(--text);text-decoration:none}
+.logo-icon{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--gold),var(--gold-dark));display:flex;align-items:center;justify-content:center;font-size:16px}
+.nav-links{display:flex;gap:28px;align-items:center}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:14px;font-family:system-ui,sans-serif;transition:color .2s}
+.nav-links a:hover{color:var(--text)}
+.nav-cta{background:linear-gradient(135deg,var(--gold),var(--gold-dark));color:#0a0a0f!important;padding:8px 18px;border-radius:8px;font-weight:700;font-size:13px!important}
+
+/* HERO */
+.hero{position:relative;z-index:5;max-width:900px;margin:0 auto;padding:90px 40px 80px;text-align:center}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-family:system-ui,sans-serif;color:var(--gold);border:1px solid rgba(201,169,110,0.3);background:rgba(201,169,110,0.08);padding:5px 14px;border-radius:20px;margin-bottom:28px;letter-spacing:.06em;text-transform:uppercase}
+.hero h1{font-size:clamp(40px,6vw,72px);font-weight:400;line-height:1.1;letter-spacing:-.03em;margin-bottom:24px}
+.hero h1 em{font-style:normal;background:linear-gradient(135deg,var(--gold),#e8c98a);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero-sub{font-size:18px;color:var(--muted);line-height:1.65;max-width:600px;margin:0 auto 40px;font-family:system-ui,sans-serif}
+.hero-cta{display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,var(--gold),var(--gold-dark));color:#0a0a0f;padding:16px 36px;border-radius:12px;font-size:16px;font-weight:700;text-decoration:none;font-family:system-ui,sans-serif;letter-spacing:-.01em;transition:opacity .2s}
+.hero-cta:hover{opacity:.9}
+.hero-note{font-size:13px;color:rgba(240,237,232,0.35);margin-top:14px;font-family:system-ui,sans-serif}
+
+/* TRUST STRIP */
+.trust{position:relative;z-index:5;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:20px 40px;display:flex;justify-content:center;gap:48px;flex-wrap:wrap}
+.trust-item{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);font-family:system-ui,sans-serif}
+.trust-item strong{color:var(--text)}
+
+/* SECTIONS */
+section{position:relative;z-index:5;max-width:1100px;margin:0 auto;padding:80px 40px}
+.section-label{font-size:11px;font-family:system-ui,sans-serif;text-transform:uppercase;letter-spacing:.12em;color:var(--gold);margin-bottom:16px}
+.section-title{font-size:clamp(28px,4vw,44px);font-weight:400;letter-spacing:-.02em;line-height:1.2;margin-bottom:16px}
+.section-sub{font-size:16px;color:var(--muted);font-family:system-ui,sans-serif;line-height:1.65;max-width:540px}
+
+/* USE CASES GRID */
+.cases-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:48px}
+.case-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px;transition:border-color .2s}
+.case-card:hover{border-color:rgba(201,169,110,0.3)}
+.case-icon{font-size:28px;margin-bottom:14px;display:block}
+.case-tag{font-size:10px;font-family:system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;padding:2px 8px;border-radius:4px;margin-bottom:10px;display:inline-block}
+.tag-jp{background:rgba(255,100,100,0.1);color:#ff8080}
+.tag-us{background:rgba(100,150,255,0.1);color:#80a8ff}
+.tag-es{background:rgba(100,200,100,0.1);color:#80cc80}
+.tag-all{background:rgba(201,169,110,0.1);color:var(--gold)}
+.case-title{font-size:15px;font-weight:500;margin-bottom:8px;line-height:1.35}
+.case-desc{font-size:13px;color:var(--muted);font-family:system-ui,sans-serif;line-height:1.6}
+.case-link{font-size:12px;color:var(--gold);font-family:system-ui,sans-serif;text-decoration:none;display:inline-flex;align-items:center;gap:4px;margin-top:12px}
+.case-link:hover{opacity:.8}
+
+/* HOW IT WORKS */
+.how{background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:80px 40px}
+.how-inner{max-width:1100px;margin:0 auto}
+.steps-row{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:48px}
+.step-item{text-align:center}
+.step-num{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold-dark));display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#0a0a0f;margin:0 auto 16px}
+.step-title{font-size:15px;font-weight:500;margin-bottom:8px}
+.step-desc{font-size:13px;color:var(--muted);font-family:system-ui,sans-serif;line-height:1.6}
+
+/* FAQ */
+.faq-list{margin-top:48px;display:flex;flex-direction:column;gap:2px}
+.faq-item{border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:8px}
+.faq-q{width:100%;padding:18px 22px;background:transparent;border:none;color:var(--text);font-size:15px;font-family:'Georgia',serif;text-align:left;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.faq-q:hover{background:var(--surface)}
+.faq-arrow{font-size:12px;color:var(--muted);flex-shrink:0;transition:transform .2s}
+.faq-a{display:none;padding:0 22px 18px;font-size:14px;color:var(--muted);font-family:system-ui,sans-serif;line-height:1.7}
+.faq-item.open .faq-a{display:block}
+.faq-item.open .faq-arrow{transform:rotate(180deg)}
+
+/* FOOTER */
+footer{position:relative;z-index:5;border-top:1px solid var(--border);padding:40px;max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:gap}
+.footer-logo{font-size:16px;font-weight:700;color:var(--text)}
+.footer-links{display:flex;gap:24px;flex-wrap:wrap}
+.footer-links a{font-size:13px;color:var(--muted);text-decoration:none;font-family:system-ui,sans-serif}
+.footer-links a:hover{color:var(--text)}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  nav{padding:16px 20px}
+  .nav-links{display:none}
+  .hero{padding:60px 20px}
+  section{padding:60px 20px}
+  .cases-grid{grid-template-columns:1fr}
+  .steps-row{grid-template-columns:1fr 1fr}
+  .trust{gap:20px;padding:16px 20px}
+  footer{flex-direction:column;gap:16px;padding:24px 20px;text-align:center}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="/" class="logo">
+    <div class="logo-icon">📄</div>
+    DocuGen
+  </a>
+  <div class="nav-links">
+    <a href="#use-cases">Documents</a>
+    <a href="#how-it-works">How it works</a>
+    <a href="#faq">FAQ</a>
+    <a href="docugen-v3.html" class="nav-cta">Generate now →</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-eyebrow">🌏 English · 日本語 · Español</div>
+  <h1>Official documents for<br><em>foreigners who need help.</em></h1>
+  <p class="hero-sub">Bank account denied in Japan? Insurance claim rejected in the US? Residence card renewal refused? Describe your situation and get a print-ready formal letter in seconds.</p>
+  <a href="docugen-v3.html" class="hero-cta">Generate my document — free</a>
+  <p class="hero-note">No sign-up required · Instant .docx download · 3 languages</p>
+</div>
+
+<!-- TRUST STRIP -->
+<div class="trust">
+  <div class="trust-item">📄 <strong>Print-ready .docx</strong> output</div>
+  <div class="trust-item">🌏 <strong>English, Japanese & Spanish</strong></div>
+  <div class="trust-item">⚖️ Cites <strong>real laws & regulatory bodies</strong></div>
+  <div class="trust-item">🔒 <strong>No account required</strong> to start</div>
+  <div class="trust-item">⚡ <strong>Under 60 seconds</strong> per document</div>
+</div>
+
+<!-- USE CASES -->
+<section id="use-cases">
+  <div class="section-label">What DocuGen helps with</div>
+  <h2 class="section-title">Every document a foreigner<br>shouldn't have to struggle with.</h2>
+  <p class="section-sub">From bureaucratic nightmares to monthly freelance paperwork — generated in your language, formatted for the right authorities.</p>
+
+  <div class="cases-grid">
+
+    <div class="case-card">
+      <span class="case-icon">🚫</span>
+      <span class="case-tag tag-jp">Japan</span>
+      <div class="case-title">Bank Account Opening Denied</div>
+      <div class="case-desc">Refused a bank account because you've been in Japan less than 6 months? Cite your legal rights and demand reconsideration in a formal letter to the FSA and Japanese Bankers Association.</div>
+      <a href="docugen-v3.html" class="case-link">Generate letter →</a>
+    </div>
+
+    <div class="case-card">
+      <span class="case-icon">✈️</span>
+      <span class="case-tag tag-jp">Japan</span>
+      <div class="case-title">Residence Card Renewal Denied</div>
+      <div class="case-desc">Your 在留資格更新 was refused? File a formal appeal with the Regional Immigration Services Bureau — even if the reason was attendance or income, there's a path to challenge it.</div>
+      <a href="docugen-v3.html" class="case-link">Generate appeal →</a>
+    </div>
+
+    <div class="case-card">
+      <span class="case-icon">🪪</span>
+      <span class="case-tag tag-jp">Japan</span>
+      <div class="case-title">National Health Insurance Backdated Charges</div>
+      <div class="case-desc">Enrolled late and hit with months of backdated premiums? Request a reduction or waiver on the grounds of insufficient administrative notification — it works more often than you'd think.</div>
+      <a href="docugen-v3.html" class="case-link">Generate request →</a>
+    </div>
+
+    <div class="case-card">
+      <span class="case-icon">🏥</span>
+      <span class="case-tag tag-us">USA</span>
+      <div class="case-title">Insurance Claim Denial Appeal</div>
+      <div class="case-desc">Emergency surgery, pre-authorization denied? Your insurer can't deny emergency care on procedural grounds. Generate a Demand Letter citing your state's insurance code and the CFPB.</div>
+      <a href="docugen-v3.html" class="case-link">Generate appeal →</a>
+    </div>
+
+    <div class="case-card">
+      <span class="case-icon">🏠</span>
+      <span class="case-tag tag-us">USA</span>
+      <div class="case-title">Rental / Housing Denied (Fair Housing Act)</div>
+      <div class="case-desc">Turned away because you "haven't been in the country long enough"? That's illegal under the Fair Housing Act. File a formal HUD complaint with a properly structured letter.</div>
+      <a href="docugen-v3.html" class="case-link">Generate complaint →</a>
+    </div>
+
+    <div class="case-card">
+      <span class="case-icon">🎓</span>
+      <span class="case-tag tag-us">USA</span>
+      <div class="case-title">OPT / STEM OPT Processing Delay</div>
+      <div class="case-desc">Your USCIS work authorization is taking months and your job start date is passing? Generate a formal inquiry letter citing your receipt number and requesting expedited processing.</div>
+      <a href="docugen-v3.html" class="case-link">Generate letter →</a>
+    </div>
+
+    <div class="case-card">
+      <span class="case-icon">💰</span>
+      <span class="case-tag tag-all">All regions</span>
+      <div class="case-title">Freelance Invoice & Contract</div>
+      <div class="case-desc">International freelancers need invoices and contracts that look professional in any language. Generate bilingual-ready documents with correct payment terms, late fee clauses, and IP ownership.</div>
+      <a href="docugen-v3.html" class="case-link">Generate invoice →</a>
+    </div>
+
+    <div class="case-card">
+      <span class="case-icon">⚠️</span>
+      <span class="case-tag tag-all">All regions</span>
+      <div class="case-title">Unpaid Invoice Demand Letter</div>
+      <div class="case-desc">Client not paying? A formal demand letter citing the applicable small claims court escalation path recovers payment in the majority of cases — without needing a lawyer.</div>
+      <a href="docugen-v3.html" class="case-link">Generate demand →</a>
+    </div>
+
+    <div class="case-card">
+      <span class="case-icon">🔢</span>
+      <span class="case-tag tag-jp">Japan</span>
+      <div class="case-title">My Number Card Not Received</div>
+      <div class="case-desc">Registered your address weeks ago but still no My Number card? Your employer needs it for taxes, your scholarship application needs it. Generate a formal inquiry to the Digital Agency.</div>
+      <a href="docugen-v3.html" class="case-link">Generate inquiry →</a>
+    </div>
+
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<div class="how" id="how-it-works">
+  <div class="how-inner">
+    <div class="section-label">How it works</div>
+    <h2 class="section-title">From situation to printed letter<br>in under 60 seconds.</h2>
+    <div class="steps-row">
+      <div class="step-item">
+        <div class="step-num">1</div>
+        <div class="step-title">Choose your document type</div>
+        <div class="step-desc">Pick from 14+ document types across Japan, USA, and Mexico — sorted by situation, not legal jargon.</div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">2</div>
+        <div class="step-title">Describe what happened</div>
+        <div class="step-desc">Write in plain English, Japanese, or Spanish. Use a sample scenario or describe your own situation. No legal expertise needed.</div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">3</div>
+        <div class="step-title">AI generates the document</div>
+        <div class="step-desc">DocuGen formats a professional letter citing the correct laws, regulatory bodies, and authorities for your specific situation.</div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">4</div>
+        <div class="step-title">Download, sign & submit</div>
+        <div class="step-desc">Get a print-ready .docx in seconds. Fill in your name and details, sign, and send — by post or in person.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="section-label">Frequently asked questions</div>
+  <h2 class="section-title">Questions about using<br>DocuGen documents.</h2>
+
+  <div class="faq-list">
+
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">
+        Is a self-made letter legally valid — or do I need to use the bank/insurer's own form?
+        <span class="faq-arrow">▼</span>
+      </button>
+      <div class="faq-a">
+        In both Japan and the USA, there is no legal requirement to use the institution's own form. What matters is the content: your name, the facts, your demand, and your signature. A formal self-written letter citing the correct regulatory authority is often <em>more</em> effective than the institution's own form, because it signals that you understand your legal rights and may escalate.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">
+        My residence card renewal was denied in Japan. Is it too late to appeal?
+        <span class="faq-arrow">▼</span>
+      </button>
+      <div class="faq-a">
+        Not necessarily. Japan's Immigration Services Agency allows a formal appeal (異議申立) after a denial. The window and process depend on your situation, but grounds such as medical emergency, family circumstances, or administrative error are valid bases. DocuGen generates the appeal letter including reference to the correct bureau and supporting document checklist.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">
+        My bank account in Japan was frozen or denied. What can I do?
+        <span class="faq-arrow">▼</span>
+      </button>
+      <div class="faq-a">
+        If you were denied a new account, you can send a formal objection letter citing the Financial Services Agency (FSA) and Japanese Bankers Association. If your existing account was frozen due to a visa expiry, contact the bank immediately with your new Residence Card and a letter explaining the renewal timeline. DocuGen generates both types of letters.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">
+        How do I dispute backdated National Health Insurance premiums in Japan?
+        <span class="faq-arrow">▼</span>
+      </button>
+      <div class="faq-a">
+        Submit a formal reduction/waiver request to your ward (区役所) or city office's NHI division. Many municipalities have discretion to reduce or waive backdated premiums where the foreign resident was not properly informed of their enrollment obligation upon arrival. DocuGen generates this request letter in Japanese, citing the relevant grounds.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">
+        How do I appeal an insurance claim denial in the USA?
+        <span class="faq-arrow">▼</span>
+      </button>
+      <div class="faq-a">
+        Send a Demand Letter by USPS Certified Mail with Return Receipt to the insurer's claims department, citing the specific policy language and your state's insurance code. If denied, file with the State Department of Insurance and the CFPB. Insurers resolve the majority of properly-written first appeals to avoid escalation. DocuGen generates the full letter including all regulatory escalation references.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">
+        What languages does DocuGen support?
+        <span class="faq-arrow">▼</span>
+      </button>
+      <div class="faq-a">
+        DocuGen currently supports English, Japanese (日本語), and Spanish (Español). You can switch languages in the top-right corner of the app. The generated document will match the language of your situation description.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">
+        Is DocuGen free?
+        <span class="faq-arrow">▼</span>
+      </button>
+      <div class="faq-a">
+        Yes — the first 3 documents per month are completely free with no sign-up required. For unlimited documents, saved document history, and priority generation, DocuGen Pro is available for $8/month.
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<div style="position:relative;z-index:5;text-align:center;padding:60px 40px 100px;border-top:1px solid var(--border)">
+  <h2 style="font-size:clamp(28px,4vw,48px);font-weight:400;letter-spacing:-.02em;margin-bottom:16px">Don't let a language barrier<br>cost you your rights.</h2>
+  <p style="color:var(--muted);font-family:system-ui,sans-serif;font-size:16px;margin-bottom:36px">Generate your formal document now — free, in under 60 seconds.</p>
+  <a href="docugen-v3.html" class="hero-cta" style="display:inline-flex">Generate my document →</a>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">📄 DocuGen</div>
+  <div class="footer-links">
+    <a href="#use-cases">Documents</a>
+    <a href="#how-it-works">How it works</a>
+    <a href="#faq">FAQ</a>
+    <a href="docugen-v3.html">App</a>
+  </div>
+  <div style="font-size:12px;color:rgba(240,237,232,0.3);font-family:system-ui,sans-serif">© 2026 DocuGen</div>
+</footer>
+
+<script>
+function toggleFaq(btn){
+  const item = btn.closest('.faq-item');
+  item.classList.toggle('open');
+}
+</script>
+
+</body>
+</html>

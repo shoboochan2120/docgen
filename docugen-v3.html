@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DocuGen</title>
+<script src="https://unpkg.com/docx@8.5.0/build/index.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--gold:#c9a96e;--gold-dark:#8b6914;--bg:#0a0a0f;--surface:rgba(240,237,232,0.05);--border:rgba(240,237,232,0.12);--text:#f0ede8;--muted:rgba(240,237,232,0.5)}
+body{background:var(--bg);color:var(--text);font-family:'Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif;min-height:100vh}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 80% 60% at 50% -10%,#1a1035 0%,transparent 70%),radial-gradient(ellipse 50% 40% at 80% 80%,#0d1f2d 0%,transparent 60%);z-index:0}
+.topbar{position:relative;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:16px 28px;border-bottom:1px solid var(--border)}
+.logo{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;letter-spacing:-.02em}
+.logo-icon{width:30px;height:30px;border-radius:7px;background:linear-gradient(135deg,var(--gold),var(--gold-dark));display:flex;align-items:center;justify-content:center;font-size:15px}
+.badge{font-size:10px;background:rgba(201,169,110,0.15);color:var(--gold);border:1px solid rgba(201,169,110,0.3);border-radius:4px;padding:2px 6px}
+.lang-wrap{position:relative}
+.lang-btn{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:7px 12px;color:var(--text);cursor:pointer;display:flex;align-items:center;gap:6px;font-size:13px;font-family:inherit}
+.lang-menu{display:none;position:absolute;top:calc(100% + 5px);right:0;background:#1a1824;border:1px solid var(--border);border-radius:10px;overflow:hidden;min-width:150px;z-index:100;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+.lang-menu.open{display:block}
+.lang-opt{width:100%;padding:9px 14px;background:transparent;border:none;color:var(--text);cursor:pointer;font-size:13px;text-align:left;display:flex;align-items:center;gap:8px;font-family:inherit}
+.lang-opt:hover,.lang-opt.active{background:rgba(201,169,110,0.1)}
+.main{position:relative;z-index:5;max-width:700px;margin:0 auto;padding:52px 24px 80px}
+.headline{margin-bottom:44px}
+.headline h1{font-size:clamp(34px,6vw,56px);font-weight:400;line-height:1.15;letter-spacing:-.03em;margin-bottom:14px}
+.headline p{font-size:15px;color:var(--muted);line-height:1.65;max-width:460px}
+.steps{display:flex;border-radius:11px;overflow:hidden;border:1px solid var(--border);margin-bottom:28px}
+.step{flex:1;padding:12px 10px;display:flex;align-items:center;gap:8px;border-right:1px solid var(--border)}
+.step:last-child{border-right:none}
+.step.on{background:rgba(201,169,110,0.1)}
+.step-n{width:21px;height:21px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.step.on .step-n{background:var(--gold);color:#0a0a0f}
+.step:not(.on) .step-n{background:rgba(240,237,232,0.1);color:var(--muted)}
+.step-l{font-size:11px;line-height:1.3}
+.step.on .step-l{color:var(--text)}
+.step:not(.on) .step-l{color:rgba(240,237,232,0.3)}
+.slabel{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px}
+.dtypes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px}
+.dtype{padding:11px 14px;border-radius:9px;background:var(--surface);border:1px solid var(--border);color:var(--muted);cursor:pointer;text-align:left;display:flex;align-items:center;gap:9px;font-size:13px;font-family:inherit;transition:all .15s}
+.dtype.on{background:rgba(201,169,110,0.15);border-color:rgba(201,169,110,0.4);color:var(--gold)}
+.dicon{font-size:18px}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.preset{font-size:12px;padding:5px 12px;background:var(--surface);border:1px solid var(--border);border-radius:20px;color:var(--muted);cursor:pointer;font-family:inherit;transition:all .15s}
+.preset:hover{background:rgba(201,169,110,0.1);color:var(--gold);border-color:rgba(201,169,110,0.3)}
+textarea{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:16px 18px;color:var(--text);font-size:14px;line-height:1.7;font-family:inherit;resize:vertical;margin-bottom:20px;min-height:150px;transition:border-color .2s}
+textarea:focus{outline:none;border-color:rgba(201,169,110,0.5)}
+textarea::placeholder{color:rgba(240,237,232,0.25)}
+.gbtn{width:100%;padding:15px;border:none;border-radius:11px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;transition:all .2s;letter-spacing:-.01em}
+.gbtn.on{background:linear-gradient(135deg,var(--gold),var(--gold-dark));color:#0a0a0f}
+.gbtn.off{background:var(--surface);color:rgba(240,237,232,0.2);cursor:not-allowed}
+.loading{text-align:center;padding:90px 0}
+.dots span{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--gold);margin:0 4px;animation:bounce 1.2s ease-in-out infinite}
+.dots span:nth-child(2){animation-delay:.2s}
+.dots span:nth-child(3){animation-delay:.4s}
+@keyframes bounce{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-12px)}}
+.rhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.rhead h2{font-size:20px;font-weight:400}
+.backbtn{background:transparent;border:1px solid rgba(240,237,232,0.15);border-radius:7px;padding:7px 13px;color:var(--muted);cursor:pointer;font-size:12px;font-family:inherit}
+.preview{background:#fdfaf5;border-radius:11px;padding:32px 36px;color:#1a1a1a;font-family:'Times New Roman','MS Mincho','Hiragino Mincho ProN',Georgia,serif;font-size:13.5px;line-height:1.9;margin-bottom:18px;max-height:480px;overflow-y:auto;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 20px 60px rgba(0,0,0,.4)}
+.preview::-webkit-scrollbar{width:4px}
+.preview::-webkit-scrollbar-thumb{background:rgba(0,0,0,.15);border-radius:2px}
+.pvdate{text-align:right;margin-bottom:6px}
+.pvrecip{font-weight:bold;margin-bottom:2px}
+.pvsender{text-align:right;margin-bottom:20px;font-size:12px;line-height:2.2}
+.pvtitle{text-align:center;font-size:16px;font-weight:bold;border-bottom:2px solid #222;padding-bottom:8px;margin-bottom:20px}
+.pvh{font-weight:bold;margin-top:18px;margin-bottom:6px;font-size:14px}
+.pvp{text-indent:1em;margin-bottom:6px}
+.pvli{margin-left:2em;margin-bottom:4px}
+.pvend{text-align:right;margin-top:28px;border-top:1px solid #ccc;padding-top:8px;font-size:12px}
+.dlbtn{width:100%;padding:15px;background:linear-gradient(135deg,var(--gold),var(--gold-dark));border:none;border-radius:11px;color:#0a0a0f;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;letter-spacing:-.01em}
+.dlbtn:hover{opacity:.9}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-icon">📄</div>
+    DocuGen
+    <span class="badge">BETA</span>
+  </div>
+  <div class="lang-wrap">
+    <button class="lang-btn" onclick="toggleLang()">
+      <span id="cflag">🇯🇵</span>
+      <span id="clabel">日本語</span>
+      <span style="font-size:9px;opacity:.5">▼</span>
+    </button>
+    <div class="lang-menu" id="lmenu">
+      <button class="lang-opt active" onclick="setLang('ja','🇯🇵','日本語')">🇯🇵 日本語</button>
+      <button class="lang-opt" onclick="setLang('en','🇺🇸','English')">🇺🇸 English</button>
+      <button class="lang-opt" onclick="setLang('es','🇲🇽','Español')">🇲🇽 Español</button>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+  <!-- INPUT -->
+  <div id="scr-input">
+    <div class="headline">
+      <h1 id="T-h1">公式書類を、<br>数秒で。</h1>
+      <p id="T-sub">状況を日常の言葉で説明するだけ。印刷可能な正式書類を自動生成します。</p>
+    </div>
+    <div class="steps">
+      <div class="step on"><div class="step-n">1</div><div class="step-l" id="T-s1">状況を説明する</div></div>
+      <div class="step"><div class="step-n">2</div><div class="step-l" id="T-s2">書類の種類を選ぶ</div></div>
+      <div class="step"><div class="step-n">3</div><div class="step-l" id="T-s3">印刷用.docxを受け取る</div></div>
+    </div>
+    <p class="slabel" id="T-tl">書類の種類</p>
+    <div class="dtypes" id="dtypes"></div>
+    <p class="slabel" id="T-pl">台本から選ぶ</p>
+    <div class="presets" id="presets"></div>
+    <textarea id="sit" rows="6" placeholder=""></textarea>
+    <button class="gbtn off" id="gbtn" onclick="handleGen()"><span id="T-gb">書類を生成する</span></button>
+  </div>
+
+  <!-- LOADING -->
+  <div id="scr-load" class="loading hidden">
+    <div class="dots"><span></span><span></span><span></span></div>
+    <p style="margin-top:20px;color:var(--muted);font-size:15px" id="T-gen">生成中...</p>
+  </div>
+
+  <!-- RESULT -->
+  <div id="scr-res" class="hidden">
+    <div class="rhead">
+      <h2 id="T-rt">書類が完成しました</h2>
+      <button class="backbtn" onclick="goBack()">← <span id="T-nd">新しい書類</span></button>
+    </div>
+    <div class="preview" id="preview"></div>
+    <button class="dlbtn" onclick="dlDocx()">⬇ <span id="T-dl">印刷用 .docx をダウンロード</span></button>
+  </div>
+</div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────
+const D = {
+ja:{
+  h1:"公式書類を、<br>数秒で。",
+  sub:"状況を日常の言葉で説明するだけ。印刷可能な正式書類を自動生成します。",
+  s1:"状況を説明する",s2:"書類の種類を選ぶ",s3:"印刷用.docxを受け取る",
+  tl:"書類の種類",pl:"台本から選ぶ（クリックで入力）",
+  gb:"書類を生成する",gen:"生成中...",rt:"書類が完成しました",nd:"新しい書類",dl:"印刷用 .docx をダウンロード",
+  ph:"例：昨日14時45分、Aメガバンク〇〇支店のATM（番号AB-4521）で50万円を振り込もうとしましたが、現金が飲み込まれて返却されませんでした...",
+  types:[
+    {id:"invoice", icon:"💰",label:"請求書（Invoice）"},
+    {id:"contract",icon:"📝",label:"業務委託契約書"},
+    {id:"demand",  icon:"⚠️", label:"未払い督促状"},
+    {id:"income",  icon:"💼",label:"収入証明書"},
+    {id:"coverltr",icon:"✉️", label:"カバーレター"},
+    {id:"expltr",  icon:"🏢",label:"雇用主への説明書"},
+    {id:"bank",    icon:"🏦",label:"銀行・ATM苦情"},
+    {id:"ins",     icon:"🏥",label:"保険異議申立"},
+    {id:"hosp",    icon:"⚕️", label:"病院請求異議"},
+    {id:"bankrej", icon:"🚫",label:"口座開設拒否（外国人）"},
+    {id:"nhidel",  icon:"🪪",label:"国民健康保険 遡及請求"},
+    {id:"visaden", icon:"✈️", label:"在留資格更新却下"},
+    {id:"mynumde", icon:"🔢",label:"マイナンバー未発行"},
+    {id:"other",   icon:"📋",label:"その他申立書"},
+  ],
+  presets:[
+    {label:"💰 請求書 Webデザイン",type:"invoice",
+     text:"クライアント名：〇〇株式会社（担当：〇〇様）。請求内容：令和8年3月分 Webサイトデザイン制作業務。作業内容：トップページデザイン・レスポンシブ対応・バナー3点制作。単価：時給5,000円×40時間。合計：200,000円（税別）。お支払期限：令和8年4月30日。振込先：〇〇銀行〇〇支店 普通口座 〇〇〇〇〇〇〇 名義：〇〇〇〇。なお、期日を過ぎた場合は年利14.6%の遅延損害金が発生します。"},
+    {label:"📝 業務委託契約書",type:"contract",
+     text:"委託者：〇〇株式会社（以下「甲」）と受託者：〇〇（以下「乙」）の間で、以下の業務委託契約を締結します。委託業務：Webアプリケーション開発（Python/Django）。期間：令和8年5月1日〜令和8年7月31日。報酬：月額35万円（税別）、毎月末日締め翌月25日払い。著作権：成果物の著作権は納品・代金支払い完了後に甲に帰属する。秘密保持：乙は業務上知り得た情報を第三者に開示しない。契約解除：一方が書面で通知した場合、30日後に終了する。"},
+    {label:"⚠️ 未払い督促状",type:"demand",
+     text:"令和8年2月28日付で請求書（請求番号：INV-2026-003、金額：15万円）を送付しましたが、令和8年4月25日現在もお支払いが確認できておりません。お支払期限（令和8年3月31日）から既に25日が経過しております。大変恐れ入りますが、令和8年5月10日までにお振込みいただけますよう、お願い申し上げます。なお、期日までにお支払いが確認できない場合は、支払督促の申立てを行わざるを得ない場合がございます。"},
+    {label:"💼 収入証明書（フリーランス）",type:"income",
+     text:"私〇〇（生年月日：〇〇年〇〇月〇〇日）は、フリーランスのWebエンジニアとして活動しており、令和7年度（令和7年1月〜12月）の年間収入は合計約〇〇〇万円でした。主要クライアント：〇〇株式会社（月額30万円）、〇〇合同会社（月額20万円）。上記収入は確定申告済みであり、税務署への申告内容と一致しています。本証明書は〇〇（賃貸契約申込 / ローン申込）のために発行するものです。"},
+    {label:"✉️ カバーレター（エンジニア）",type:"coverltr",
+     text:"応募職種：バックエンドエンジニア（Python/Django）。貴社の求人に応募します。私は5年間のWebアプリケーション開発経験があり、特にPython/Django・PostgreSQL・AWSを使ったシステム開発を専門としています。前職では月間100万ユーザーのサービスのバックエンドを担当し、レスポンスタイムを40%改善しました。日本語ビジネスレベル・英語ネイティブレベルで、グローバルチームでの経験もあります。貴社のプロダクト開発に貢献できると確信しており、ぜひ面接の機会をいただければ幸いです。"},
+    {label:"🏢 在留カード更新のため有給申請",type:"expltr",
+     text:"在留カード更新手続きのため、令和8年〇〇月〇〇日（〇曜日）に午前中のみ（または終日）有給休暇を取得させていただきたく、ご連絡申し上げます。〇〇地方出入国在留管理局での手続きは予約制であり、指定された日時に出頭することが法律上義務付けられております。手続き完了後は速やかに出社いたします（または翌日より通常通り勤務いたします）。ご理解とご配慮のほど、何卒よろしくお願い申し上げます。"},
+    {label:"🏦 ATM 50万円",type:"bank",
+     text:"令和8年4月15日午後2時45分、Aメガバンク〇〇支店のATM（番号：AB-4521）に現金50万円を挿入し、大学授業料の振込（振込先：85026326272049522279）を行おうとしました。画面の指示に従い金額を確認して取引を実行したところ、「取引に失敗しました」と表示されましたが、現金は返却されていません。ATM領収票には取引不能番号「FAIL-5647392」が記録されており、窓口行員（田中美咲さん）にも報告済みです。翌日現在も口座への反映・現金の返却がなく、返金を求めます。"},
+    {label:"🏥 緊急手術却下",type:"ins",
+     text:"令和8年3月10日、急性虫垂炎のため〇〇医療センターで緊急手術を受けました。担当医（〇〇先生）は医療上必要と判断しましたが、〇〇生命保険（証券番号：BC-449021）から「事前承認なし」を理由に請求（合計124万8,700円）が却下されました。救急搬送であり事前承認を取る時間はなく、保険規約上も緊急医療は事前承認不要と明記されています。"},
+    {label:"⚕️ CT重複請求",type:"hosp",
+     text:"令和8年4月2日の診療（患者番号：CM-089456）に関する請求書（総額86万4,200円）に問題があります。①「CT検査（腹部）」が2回計上（各21万円・計42万円）されていますが受診は1回のみです。②「救急科医師診察」9万5,000円は「救急外来基本料」12万円に含まれているはずです。③「血液検査（拡大パネル）」3万8,000円は同意した通常検査にはなく未承認の請求です。診療報酬明細書の交付と修正請求書の発行を求めます。"},
+    {label:"🚫 銀行口座拒否（留学生）",type:"bankrej",
+     text:"私は令和8年3月1日に日本に来た留学生（国籍：〇〇、在留カード番号：〇〇、在留資格：留学）です。令和8年4月10日、〇〇銀行〇〇支店にて銀行口座の開設を申請しましたが、「来日から6ヶ月未満」を理由に拒否されました。しかし、在留カード・パスポート・住民票・在学証明書・奨学金受取証明書をすべて持参していました。口座がなければ奨学金の受取ができず、学費の支払いにも支障をきたします。外国人留学生への不当な差別的取扱いに対し、正式な説明と口座開設を求めます。"},
+    {label:"🪪 国民健康保険 遡及請求",type:"nhidel",
+     text:"私は令和8年1月15日に来日した留学生です。令和8年4月1日に〇〇区役所にて国民健康保険の加入手続きを行ったところ、来日日の令和8年1月15日まで遡って3ヶ月分の保険料（合計〇万円）を請求されました。しかし、私は来日直後に加入義務があることを大学からも区役所からも説明を受けておらず、また来日当初は住居が定まっておらず手続きができる状況ではありませんでした。遡及期間の保険料の減額または免除を求めます。"},
+    {label:"✈️ 在留資格更新却下",type:"visaden",
+     text:"私は〇〇国籍の留学生で、在留カード番号〇〇、在留資格「留学」にて〇〇大学に在籍しています。令和8年3月15日、〇〇地方出入国在留管理局に在留期間更新許可申請を提出しましたが、令和8年4月20日付で却下通知を受けました。却下理由は「出席率不足」とのことですが、出席率が低かった期間は入院（〇〇病院、令和7年11月〜12月）によるものであり、診断書を提出しています。やむを得ない事情による欠席であり、更新許可を求めます。"},
+    {label:"🔢 マイナンバー未発行",type:"mynumde",
+     text:"私は令和8年2月20日に〇〇区役所にて住民登録を行い、マイナンバーの通知カードを受け取る予定でしたが、令和8年4月25日現在（約2ヶ月経過）も届いていません。アルバイト先からはマイナンバーの提出を求められており、提出できないため給与の受取ができていません。また、奨学金の申請手続きにもマイナンバーが必要です。速やかな発行または発行状況の書面による説明を求めます。"},
+  ],
+  cfg:{
+    invoice: {title:"業務委託請求書",recip:"〇〇株式会社 御中",rt:"担当者殿",auth:"簡易裁判所（支払督促申立）および弁護士",
+             demands:["請求金額の全額お支払い（お支払期限：〇〇年〇〇月〇〇日）","お支払いが困難な場合は分割払いのご相談","お支払い予定日のご連絡（5営業日以内）"]},
+    contract:{title:"業務委託契約書",recip:"〇〇株式会社 御中",rt:"代表取締役殿",auth:"簡易裁判所および日本フリーランス協会",
+             demands:["本契約書への署名・押印（5営業日以内）","契約内容に不明点がある場合は速やかにご連絡","業務開始日の確認と業務仕様書の共有"]},
+    demand:  {title:"支払督促通知書",recip:"〇〇株式会社 御中",rt:"代表取締役殿",auth:"簡易裁判所（支払督促）および法務局",
+             demands:["未払い金額の全額即時支払い","支払い完了の書面による通知","支払い困難な場合は5営業日以内にご連絡"]},
+    income:  {title:"収入証明書",recip:"〇〇株式会社 御中 / 〇〇様",rt:"担当者殿",auth:"税務署および公証役場",
+             demands:["本証明書の内容確認","必要に応じて追加書類（確定申告書控え等）を提出可能","ご不明な点はお気軽にご連絡ください"]},
+    coverltr:{title:"応募書類（カバーレター）",recip:"〇〇株式会社 採用担当者様",rt:"採用担当者殿",auth:"",
+             demands:["書類選考の結果をご連絡いただけますと幸いです","面接の機会をいただければ幸甚です","ご不明な点がございましたらお気軽にお問い合わせください"]},
+    expltr:  {title:"有給休暇取得申請書 兼 理由説明書",recip:"〇〇株式会社 御中",rt:"〇〇部長殿",auth:"",
+             demands:["有給休暇取得のご承認","手続き完了後の速やかな業務復帰をお約束します","ご不明な点がございましたらご連絡ください"]},
+    bank:   {title:"ATM取引事故報告書 兼 返金請求書",recip:"〇〇銀行 御中",rt:"頭取殿",auth:"金融庁および全国銀行協会",
+            demands:["本事故原因の速やかな調査","現金の口座への即時返金または現金返却","調査結果の書面通知（7営業日以内）"]},
+    ins:    {title:"保険金請求却下に対する異議申立書",recip:"〇〇生命保険株式会社 御中",rt:"代表取締役社長殿",auth:"金融庁および生命保険協会",
+            demands:["保険金請求却下決定の即時撤回","保険金全額の速やかな支払い","却下根拠条文の書面明示（15日以内）"]},
+    hosp:   {title:"診療報酬請求内容に関する異議申立書",recip:"〇〇医療センター 御中",rt:"院長殿",auth:"都道府県医療安全支援センターおよび保健局",
+            demands:["診療報酬明細書（レセプト）の即時交付","重複・不明確な請求項目の削除または説明","修正請求書の発行（10営業日以内）"]},
+    bankrej:{title:"銀行口座開設拒否に対する抗議書 兼 開設要求書",recip:"〇〇銀行 御中",rt:"頭取殿",auth:"金融庁、全国銀行協会、および法務省人権擁護局",
+            demands:["口座開設拒否の具体的かつ法的根拠の書面による開示","在留カード・住民票・在学証明書を持参した留学生に対する口座開設","外国人留学生への平等な金融サービス提供の確約","本件対応担当者の氏名・部署の開示"]},
+    nhidel: {title:"国民健康保険料 遡及賦課に対する減額・免除申請書",recip:"〇〇区（市）役所 御中",rt:"国民健康保険担当課長殿",auth:"厚生労働省および都道府県の国民健康保険担当部局",
+            demands:["来日直後に加入案内がなかったことを考慮した遡及期間の保険料減額または免除","加入義務の周知不足に関する行政責任の確認","今後の外国人住民への適切な加入案内の実施"]},
+    visaden:{title:"在留期間更新不許可に対する異議申立書",recip:"〇〇地方出入国在留管理局 御中",rt:"局長殿",auth:"法務大臣および出入国在留管理庁長官",
+            demands:["入院・病気等やむを得ない事情による欠席を考慮した更新許可の再検討","提出済み診断書・入院証明書に基づく事実認定","不許可理由の詳細な書面開示","審査結果の速やかな通知（14日以内）"]},
+    mynumde:{title:"マイナンバー未通知に関する調査・発行要求書",recip:"〇〇区（市）役所 御中",rt:"マイナンバー担当課長殿",auth:"デジタル庁およびマイナンバー総合フリーダイヤル（0120-95-0178）",
+            demands:["マイナンバー通知カードの現在の発送状況の書面による説明","未着の原因調査と速やかな再発行または代替措置","発行まで使用できる「個人番号の確認書」の発行","対応完了の書面による通知（7営業日以内）"]},
+    other:  {title:"異議申立書",recip:"〇〇 御中",rt:"担当者殿",auth:"消費者センターおよび関係機関",
+            demands:["本件の誠実な調査","事実に基づく適切な対応","対応結果の書面による通知"]},
+  },
+  paperSize:"A4",font:"MS Mincho",dateLocale:"ja-JP-u-ca-japanese",
+},
+
+en:{
+  h1:"Official documents,<br>in seconds.",
+  sub:"Describe your situation in plain language. Get a print-ready formal letter.",
+  s1:"Describe situation",s2:"Choose type",s3:"Download .docx",
+  tl:"Document type",pl:"Load a sample scenario",
+  gb:"Generate Document",gen:"Generating...",rt:"Your document is ready",nd:"New document",dl:"Download print-ready .docx",
+  ph:"e.g. On April 15th at 2:45 PM, the ATM swallowed my $500 without completing the transfer. The screen showed 'Transaction Failed' but the cash was not returned...",
+  types:[
+    {id:"invoice", icon:"💰",label:"Invoice"},
+    {id:"contract",icon:"📝",label:"Freelance Contract"},
+    {id:"demand",  icon:"⚠️", label:"Payment Demand Letter"},
+    {id:"income",  icon:"💼",label:"Proof of Income Letter"},
+    {id:"coverltr",icon:"✉️", label:"Cover Letter"},
+    {id:"expltr",  icon:"🏢",label:"Letter to Employer"},
+    {id:"bank",    icon:"🏦",label:"Bank/ATM Complaint"},
+    {id:"ins",     icon:"🏥",label:"Insurance Appeal"},
+    {id:"hosp",    icon:"⚕️", label:"Hospital Billing Dispute"},
+    {id:"bankrej", icon:"🚫",label:"Bank Account Denied (foreigner in Japan)"},
+    {id:"nhidel", icon:"🪪",label:"NHI Backdated Charge (Japan)"},
+    {id:"visaden",icon:"✈️", label:"Residence Status Renewal Denied (Japan)"},
+    {id:"mynumde",icon:"🔢",label:"My Number Not Received (Japan)"},
+    {id:"hudrej", icon:"🏠",label:"Housing / Rental Denied (USA)"},
+    {id:"cfpbrej",icon:"🏦",label:"Bank Account Denied (USA)"},
+    {id:"optdel", icon:"🎓",label:"OPT / STEM OPT Delay (USA)"},
+    {id:"uscisap",icon:"📄",label:"USCIS Appeal (USA)"},
+    {id:"other",  icon:"📋",label:"General Appeal"},
+  ],
+  presets:[
+    {label:"💰 Invoice — Web design",type:"invoice",
+     text:"Client: ABC Company (Attn: John Smith). Invoice for: March 2026 — Website Design Services. Scope: Homepage design, responsive layout, 3 banner graphics. Rate: $150/hr × 40 hours = $6,000. Payment due: April 30, 2026. Bank transfer to: [Bank Name], Account: [Number], Routing: [Number], Name: [Your Name]. Please note: overdue invoices are subject to a 1.5% monthly late fee after the due date."},
+    {label:"📝 Freelance contract — Dev",type:"contract",
+     text:"This agreement is between ABC Company ('Client') and [Your Name] ('Contractor'). Services: Backend web development using Python/Django. Period: May 1 – July 31, 2026. Rate: $5,000/month, invoiced monthly, paid within 15 days. IP: All deliverables become Client's property upon full payment. Confidentiality: Contractor will not disclose any Client information to third parties. Termination: Either party may terminate with 30 days written notice. Governing law: [State] law applies."},
+    {label:"⚠️ Payment demand letter",type:"demand",
+     text:"I sent Invoice #INV-2026-003 for $3,500 on February 28, 2026, with a payment due date of March 31, 2026. As of today, April 25, 2026, payment has not been received — 25 days overdue. I respectfully request full payment by May 10, 2026. If payment is not received by this date, I will have no choice but to pursue collection through small claims court and/or report the non-payment to relevant credit agencies. Please contact me immediately if there is a dispute regarding this invoice."},
+    {label:"💼 Proof of income (freelancer)",type:"income",
+     text:"I, [Your Full Name] (Date of Birth: [DOB]), am a self-employed freelance software engineer. My total income for calendar year 2025 was approximately $[amount]. Primary clients: XYZ Corp ($3,500/month), ABC LLC ($2,000/month). All income has been reported to the IRS via Schedule C. This letter is issued for the purpose of [rental application / loan application]. I can provide copies of my 2025 tax return, 1099 forms, and bank statements upon request."},
+    {label:"✉️ Cover letter — Engineer",type:"coverltr",
+     text:"I am writing to apply for the Backend Engineer position at [Company]. I have 5 years of experience building web applications using Python, Django, and PostgreSQL, and have deployed services serving 1M+ monthly active users. In my previous role at [Company], I reduced API response times by 40% and led a team of 3 engineers. I am fluent in English and Japanese, and have experience working in cross-functional, international teams. I am excited about [Company]'s mission and believe my background in scalable backend systems makes me a strong fit. I would welcome the opportunity to discuss this further."},
+    {label:"🏢 Letter to employer — visa renewal",type:"expltr",
+     text:"I am writing to request paid leave on [date] to attend my Residence Card renewal appointment at the [Regional] Immigration Services Bureau. This appointment is legally mandatory and cannot be rescheduled, as it was assigned by the Bureau. The appointment is scheduled for [time] and I expect to return to work by [time] / the following business day. I appreciate your understanding regarding this legal requirement specific to foreign residents in Japan. Please let me know if you need any additional documentation."},
+    {label:"🏦 ATM $500 swallowed",type:"bank",
+     text:"On April 15th at 2:45 PM, I inserted $500 cash into the Bank of America ATM at 555 Main Street, Downtown Branch (ATM #BA-4521) to make a university payment (ref: 85026326272049522279). The machine showed 'Transaction Failed' but did not return my cash. ATM receipt shows failure code FAIL-5647392. I reported it to the teller (Maria) who logged it. The following day neither the cash nor a refund has appeared in my account."},
+    {label:"🏥 Emergency surgery denial",type:"ins",
+     text:"On March 10th 2026 I underwent emergency appendix surgery at St. Mary's Medical Center. My surgeon Dr. Robert Chen confirmed it was medically necessary and life-threatening without immediate treatment. My insurer BlueCross (Policy #BC-449021) denied the $12,847.50 claim citing 'pre-authorization required'. This was an emergency with no time for pre-authorization. My policy states emergency procedures are exempt. I have the surgeon's letter, ER admission report, and all invoices."},
+    {label:"⚕️ Duplicate CT charge",type:"hosp",
+     text:"I received a bill from Central Medical Hospital (Patient #CM-089456) totaling $8,642 for my April 2nd visit. Issues: (1) CT Scan - Abdomen appears TWICE at $2,100 each but I only had ONE scan; (2) ER Physician Consultation of $950 duplicates the ER Base Charge of $1,200; (3) Extended Blood Panel of $380 was not consented to. I request removal of duplicate charges and a corrected itemized bill."},
+    {label:"🚫 Bank account denied (Japan)",type:"bankrej",
+     text:"I am an international student (nationality: [country], Residence Card No.: [number], status: Student) who arrived in Japan on March 1, 2026. On April 10, 2026, I applied to open a bank account at [Bank Name], [Branch] branch, but was refused on the grounds that I had been in Japan for less than 6 months. I presented all required documents: my Residence Card, passport, Certificate of Residence (juminhyo), Certificate of Enrollment, and scholarship award letter. Without a bank account I am unable to receive my scholarship payments or pay tuition fees. I request a formal written explanation for the refusal and reconsideration of my application."},
+    {label:"🪪 NHI backdated charge (Japan)",type:"nhidel",
+     text:"I am an international student who arrived in Japan on January 15, 2026. When I enrolled in National Health Insurance at the [Ward] office on April 1, 2026, I was informed that premiums would be charged retroactively from my arrival date of January 15, 2026 — a total of approximately [amount] yen for 3 months. However, I was never informed of my enrollment obligation by my university or the ward office upon arrival, and my address was not yet fixed in the initial weeks. I request a reduction or waiver of the backdated premiums for the period prior to my enrollment."},
+    {label:"✈️ Residence status renewal denied (Japan)",type:"visaden",
+     text:"I am a student from [country] (Residence Card No.: [number], status: Student) enrolled at [University]. On March 15, 2026, I submitted an application for renewal of my period of stay at the [Regional] Immigration Services Bureau. On April 20, 2026, I received a denial notice citing 'insufficient attendance rate.' However, my attendance was low during the period November–December 2025 due to hospitalization at [Hospital], for which I have submitted a medical certificate and hospital admission records. My absence was due to unavoidable medical circumstances. I formally appeal this decision and request reconsideration of my renewal application."},
+    {label:"🔢 My Number card not received (Japan)",type:"mynumde",
+     text:"I completed resident registration at the [Ward] office on February 20, 2026, and was told my My Number notification would arrive by mail. As of April 25, 2026 (approximately 2 months later), I have still not received it. My part-time employer has requested my My Number for tax registration purposes and I cannot submit it, causing delays in my pay. My scholarship application also requires this number. I request a written explanation of the current status of issuance and prompt reissuance or an alternative verification document."},
+    {label:"🏠 Rental denied — discrimination (USA)",type:"hudrej",
+     text:"On April 10, 2026, I applied to rent a unit at [Property Name], [Address], [City, State]. My application was denied by the landlord/property manager [Name]. I believe this denial was based on my national origin and/or immigration status rather than any legitimate financial or background concern. I provided proof of income (showing rent-to-income ratio of 3:1), a clean background check, and three positive references. The landlord stated that they 'prefer tenants who have been in the country longer,' which constitutes discrimination under the Fair Housing Act (42 U.S.C. § 3604). I am filing this formal complaint and requesting an investigation."},
+    {label:"🏦 Bank account denied (USA)",type:"cfpbrej",
+     text:"On April 5, 2026, I applied to open a checking account at [Bank Name], [Branch], [City, State]. My application was denied. I am an immigrant/international student with a valid ITIN (Individual Taxpayer Identification Number), a valid government-issued photo ID, and proof of US address. The bank representative stated that accounts require a Social Security Number, but under federal law, banks are permitted to use ITINs as an alternative. I believe this denial violates the Equal Credit Opportunity Act (ECOA). I request a full investigation and reconsideration of my application."},
+    {label:"🎓 OPT/STEM OPT delay (USA)",type:"optdel",
+     text:"I am an F-1 international student at [University], [City, State]. I submitted my OPT application (Receipt No.: [number]) on [date], well within the required timeframe. My requested employment start date was [date], which has now passed. As of today, my application is still pending without any Request for Evidence (RFE) or other communication from USCIS. This delay is causing me to miss my job start date at [Employer], who has offered me a position contingent on valid work authorization. I request immediate case status update and expedited processing."},
+    {label:"📄 USCIS denial appeal (USA)",type:"uscisap",
+     text:"On [date], I received a denial notice from USCIS for my [application type, e.g. I-485 / I-130 / I-765] application (Receipt No.: [number]). The stated reason for denial was: '[reason from denial letter].' I am filing this formal appeal because I believe USCIS made a factual and/or legal error in evaluating my case. Specifically: [explain why the decision was wrong, e.g. the evidence provided was sufficient, the legal standard was misapplied, etc.]. I am submitting additional supporting documentation with this appeal and request a full de novo review by the Administrative Appeals Office."},
+  ],
+  cfg:{
+    invoice: {title:"Invoice",recip:"[Client Company]",rt:"Accounts Payable",auth:"Small Claims Court and the Freelancers Union",
+             demands:["Payment of the full invoice amount by the due date","Confirmation of payment date within 3 business days","Contact us immediately if there is any dispute regarding this invoice"]},
+    contract:{title:"Freelance Service Agreement",recip:"[Client Company]",rt:"Authorized Representative",auth:"",
+             demands:["Signed copy of this agreement returned within 5 business days","Confirmation of project start date and deliverables","Any requested changes to be communicated before signing"]},
+    demand:  {title:"Formal Demand for Payment",recip:"[Client Company]",rt:"Accounts Payable / CEO",auth:"Small Claims Court and applicable collection agencies",
+             demands:["Immediate payment of the full outstanding amount","Written confirmation of payment date within 5 business days","Contact us to discuss a payment plan if immediate payment is not possible"]},
+    income:  {title:"Self-Employment Income Verification Letter",recip:"[Recipient]",rt:"To Whom It May Concern",auth:"",
+             demands:["This letter is provided for verification purposes only","Supporting documents (tax returns, 1099s, bank statements) available upon request","Please contact me if additional documentation is needed"]},
+    coverltr:{title:"Cover Letter",recip:"[Company] Hiring Team",rt:"Hiring Manager",auth:"",
+             demands:["I would welcome the opportunity to discuss my application further","Please feel free to contact me at [email] or [phone]","I look forward to hearing from you"]},
+    expltr:  {title:"Request for Leave — Immigration/Legal Obligation",recip:"[Company]",rt:"[Manager Name]",auth:"",
+             demands:["Approval of the requested leave date","I will ensure all urgent work is covered or delegated in advance","Please let me know if you need any supporting documentation from the Immigration Bureau"]},
+    bank:   {title:"ATM Transaction Dispute & Refund Request",recip:"[Bank Name]",rt:"Branch Manager",auth:"the Financial Services Agency (FSA) and the Japanese Bankers Association",
+            demands:["Immediate investigation of the ATM incident","Full refund of retained funds to my account","Written report of findings within 7 business days"]},
+    ins:    {title:"Formal Appeal of Insurance Claim Denial",recip:"[Insurance Company] Claims Department",rt:"Claims Manager",auth:"the Financial Services Agency (FSA) and the Life Insurance Association of Japan",
+            demands:["Immediate reversal of the claim denial","Full reimbursement of the denied amount","Written explanation citing specific policy language within 30 days"]},
+    hosp:   {title:"Medical Billing Dispute",recip:"[Hospital Name] Billing Department",rt:"Director of Administration",auth:"the Prefectural Medical Safety Support Center and the Health Bureau",
+            demands:["Itemized bill with procedure codes","Removal of duplicate or unauthorized charges","Revised accurate invoice within 10 business days"]},
+    bankrej:{title:"Formal Objection to Bank Account Denial — International Student",recip:"[Bank Name]",rt:"Branch Manager",auth:"the Financial Services Agency (FSA), the Japanese Bankers Association, and the Ministry of Justice Human Rights Bureau",
+            demands:["Written disclosure of the specific legal grounds for refusing account opening","Reconsideration of the application given full documentation was provided (Residence Card, passport, juminhyo, enrollment certificate)","A written commitment to equal financial service provision for foreign residents","Disclosure of the name and department of the staff member who handled this case"]},
+    nhidel: {title:"Request for Reduction / Waiver of Backdated National Health Insurance Premiums",recip:"[Ward/City] Office, National Health Insurance Division",rt:"Division Chief",auth:"the Ministry of Health, Labour and Welfare and the Prefectural National Health Insurance Authority",
+            demands:["Reduction or full waiver of backdated premiums for the period prior to my enrollment date, in consideration of the lack of guidance provided at arrival","Formal acknowledgment of the administrative failure to notify foreign residents of enrollment obligations","Commitment to improved notification procedures for incoming international residents"]},
+    visaden:{title:"Formal Appeal Against Denial of Residence Status Renewal",recip:"[Regional] Immigration Services Bureau",rt:"Director-General",auth:"the Minister of Justice and the Commissioner of the Immigration Services Agency",
+            demands:["Reconsideration of the renewal denial, taking into account the medical circumstances (hospitalization) documented by the enclosed certificates","Formal review of the submitted medical certificate and hospital admission records as evidence of unavoidable absence","Written disclosure of the full grounds for denial within 14 days","Suspension of any departure order pending the outcome of this appeal"]},
+    mynumde:{title:"Request for Investigation and Reissuance of My Number Notification",recip:"[Ward/City] Office, My Number Division",rt:"Division Chief",auth:"the Digital Agency of Japan and the My Number General Helpline (0120-95-0178)",
+            demands:["Written explanation of the current dispatch status of my My Number notification card","Investigation into the cause of non-delivery and prompt reissuance or alternative verification","Issuance of a temporary Individual Number Confirmation document for immediate use","Written confirmation of resolution within 7 business days"]},
+    hudrej: {title:"Formal Housing Discrimination Complaint",recip:"U.S. Department of Housing and Urban Development (HUD)",rt:"Office of Fair Housing and Equal Opportunity",auth:"HUD, the Department of Justice Civil Rights Division, and applicable State Civil Rights Commission",
+            demands:["Formal investigation of the discriminatory denial of housing","Immediate reconsideration of my rental application without regard to national origin or immigration status","Written disclosure of the specific legal grounds cited for the denial","Compensation for any costs incurred due to the unlawful denial"]},
+    cfpbrej:{title:"Formal Complaint: Discriminatory Bank Account Denial",recip:"Consumer Financial Protection Bureau (CFPB)",rt:"Office of Consumer Response",auth:"the CFPB, the Federal Reserve, and the OCC (Office of the Comptroller of the Currency)",
+            demands:["Full investigation of the bank's refusal to open an account based on immigration status","Reconsideration of my application — ITIN and valid ID were provided","Written explanation of the specific regulatory basis for the denial","Confirmation that the bank's policy complies with the Equal Credit Opportunity Act (ECOA)"]},
+    optdel: {title:"Formal Inquiry Regarding OPT/STEM OPT Processing Delay",recip:"U.S. Citizenship and Immigration Services (USCIS)",rt:"Director, Student and Exchange Visitor Program",auth:"the USCIS Ombudsman (DHS) and the congressional representative for my district",
+            demands:["Immediate case status update for my pending OPT/STEM OPT application (Receipt No.: [number])","Expedited processing given that my employment authorization date has passed","Written confirmation of my authorized work start date","Prevention of any gap in employment authorization due to processing delays beyond my control"]},
+    uscisap:{title:"Formal Appeal of USCIS Application Denial",recip:"USCIS Administrative Appeals Office (AAO)",rt:"Chief, Administrative Appeals Office",auth:"the Board of Immigration Appeals (BIA) and the U.S. District Court",
+            demands:["Full review and reversal of the denial decision (Receipt No.: [number]) dated [date]","Consideration of all supporting evidence submitted with this appeal","Written decision within the regulatory timeframe","Suspension of any adverse consequences pending the outcome of this appeal"]},
+    other:  {title:"Formal Dispute Letter",recip:"To Whom It May Concern",rt:"",auth:"the relevant regulatory authority",
+            demands:["Thorough investigation of this matter","Appropriate resolution based on the facts","Written response within 10 business days"]},
+  },
+  paperSize:"Letter",font:"Calibri",dateLocale:"en-US",
+},
+
+es:{
+  h1:"Documentos oficiales,<br>en segundos.",
+  sub:"Describe tu situación con palabras simples. Generamos el documento formal listo para imprimir.",
+  s1:"Describe la situación",s2:"Elige el tipo",s3:"Descarga el .docx",
+  tl:"Tipo de documento",pl:"Cargar escenario de ejemplo",
+  gb:"Generar documento",gen:"Generando...",rt:"Tu documento está listo",nd:"Nuevo documento",dl:"Descargar .docx para imprimir",
+  ph:"Ej. El 15 de abril a las 14:45, introduje $2,050 en el cajero del Santander en Calle Enríquez, Xalapa, Veracruz. La máquina mostró 'Transacción fallida' pero el dinero no fue devuelto...",
+  types:[
+    {id:"invoice", icon:"💰",label:"Factura / Invoice"},
+    {id:"contract",icon:"📝",label:"Contrato de Servicios"},
+    {id:"demand",  icon:"⚠️", label:"Carta de Cobro"},
+    {id:"income",  icon:"💼",label:"Comprobante de Ingresos"},
+    {id:"coverltr",icon:"✉️", label:"Carta de Presentación"},
+    {id:"expltr",  icon:"🏢",label:"Carta al Empleador"},
+    {id:"bank",    icon:"🏦",label:"Reclamación Bancaria"},
+    {id:"ins",    icon:"🏥",label:"Apelación de Seguro"},
+    {id:"hosp",   icon:"⚕️", label:"Disputa de Factura Médica"},
+    {id:"other",  icon:"📋",label:"Recurso General"},
+  ],
+  presets:[
+    {label:"💰 Factura — Diseño web",type:"invoice",
+     text:"Cliente: ABC S.A. de C.V. (Attn: Juan García). Factura por: Marzo 2026 — Servicios de Diseño Web. Descripción: Diseño de página principal, versión responsive, 3 banners. Tarifa: $1,500 MXN/hr × 40 hrs = $60,000 MXN. Fecha límite de pago: 30 de abril de 2026. Transferencia a: Banco [Nombre], CLABE: [Número], Titular: [Nombre]. Nota: los pagos con más de 15 días de retraso generarán un cargo adicional del 2% mensual sobre el saldo pendiente."},
+    {label:"⚠️ Carta de cobro — pago pendiente",type:"demand",
+     text:"El 28 de febrero de 2026 envié la Factura #FAC-2026-003 por $45,000 MXN con fecha límite de pago el 31 de marzo de 2026. A la fecha de hoy, 25 de abril de 2026, no he recibido el pago correspondiente, habiendo transcurrido ya 25 días desde el vencimiento. Solicito respetuosamente que realice el pago completo a más tardar el 10 de mayo de 2026. De no recibir el pago en dicha fecha, me veré en la necesidad de iniciar un procedimiento de reclamación ante la PROFECO y/o los tribunales competentes."},
+    {label:"💼 Comprobante de ingresos (freelancer)",type:"income",
+     text:"Yo, [Nombre Completo] (fecha de nacimiento: [fecha]), trabajo como freelancer en [área]. Mi ingreso total durante el año 2025 fue de aproximadamente $[monto] MXN. Clientes principales: XYZ Corp ($15,000 MXN/mes), ABC S.A. ($10,000 MXN/mes). Todos los ingresos han sido declarados ante el SAT. Este comprobante se emite con el fin de [solicitud de arrendamiento / solicitud de crédito]. Puedo proporcionar declaraciones de impuestos, estados de cuenta bancarios y facturas como documentación adicional."},
+    {label:"🏦 ATM $2,050 retenidos",type:"bank",
+     text:"El 15 de abril a las 11:30, introduje $2,050 pesos en el cajero automático del Santander (Calle Enríquez, Zona Centro, Xalapa, Veracruz, cajero X95962) para pagar la colegiatura de la UPAV (convenio 4691, referencia 85026326272049522279). La máquina retuvo el dinero sin completar el pago y sin devolver el efectivo. Cuento con el ticket del cajero como evidencia. Exijo la devolución inmediata de los $2,050 pesos y una investigación formal del incidente."},
+    {label:"🏥 Cirugía de emergencia",type:"ins",
+     text:"El 10 de marzo de 2026 me sometí a una cirugía de emergencia por apendicitis aguda en el Centro Médico. El médico tratante confirmó que era médicamente necesaria y de urgencia. Mi aseguradora (Póliza #BC-449021) rechazó el reclamo de $124,870 pesos citando 'autorización previa requerida'. Por ser urgencia, fue imposible obtener autorización previa. La póliza establece que las emergencias están exentas. Cuento con certificado médico, expediente de urgencias y todas las facturas."},
+    {label:"⚕️ Cobro duplicado CT",type:"hosp",
+     text:"Recibí una factura del Centro Médico (Paciente #CM-089456) por $86,420 pesos por mi consulta del 2 de abril. Problemas: (1) 'Tomografía (abdomen)' aparece DOS veces a $21,000 cada una, pero solo me realizaron UNA tomografía; (2) 'Consulta médico urgencias' de $9,500 ya está incluida en la 'Cuota base urgencias' de $12,000; (3) 'Panel de laboratorio extendido' de $3,800 no fue autorizado por mí. Solicito eliminación de los cargos duplicados y una factura corregida."},
+  ],
+  cfg:{
+    invoice: {title:"Factura de Servicios Profesionales",recip:"[Empresa Cliente]",rt:"Departamento de Cuentas por Pagar",auth:"PROFECO y los tribunales civiles competentes",
+             demands:["Pago del monto total de la factura antes de la fecha límite","Confirmación de la fecha de pago en un plazo de 3 días hábiles","Contactar inmediatamente en caso de cualquier inconformidad con la factura"]},
+    contract:{title:"Contrato de Prestación de Servicios",recip:"[Empresa Cliente]",rt:"Representante Legal",auth:"",
+             demands:["Firma y devolución del contrato en un plazo de 5 días hábiles","Confirmación de la fecha de inicio y entregables del proyecto","Cualquier modificación debe ser comunicada antes de la firma"]},
+    demand:  {title:"Carta de Cobro Formal",recip:"[Empresa Cliente]",rt:"Director General / Cuentas por Pagar",auth:"PROFECO, el Buró de Crédito y los tribunales civiles",
+             demands:["Pago inmediato del monto pendiente","Confirmación escrita de la fecha de pago en 5 días hábiles","Contactar para acordar un plan de pagos si no es posible el pago inmediato"]},
+    income:  {title:"Carta Comprobante de Ingresos por Actividad Independiente",recip:"[Destinatario]",rt:"A quien corresponda",auth:"",
+             demands:["Este comprobante se emite únicamente con fines de verificación","Documentación adicional disponible (declaraciones fiscales, estados de cuenta) a petición","Favor de contactar en caso de requerir información adicional"]},
+    coverltr:{title:"Carta de Presentación",recip:"Equipo de Reclutamiento de [Empresa]",rt:"Responsable de Selección",auth:"",
+             demands:["Agradezco la oportunidad de presentar mi candidatura","Quedo a su disposición para una entrevista en la fecha que mejor les convenga","Pueden contactarme en [correo] o [teléfono]"]},
+    expltr:  {title:"Solicitud de Permiso — Trámite Migratorio / Legal",recip:"[Empresa]",rt:"[Nombre del Supervisor]",auth:"",
+             demands:["Aprobación del permiso solicitado para la fecha indicada","Me comprometo a organizar mis tareas con anticipación para no afectar la operación","Proporciono documentación oficial del trámite si es necesario"]},
+    bank: {title:"Reporte de Incidente en Cajero y Solicitud de Reembolso",recip:"Banco Santander, S.A. de C.V.",rt:"Director de Sucursal",auth:"la CONDUSEF y la Comisión Nacional Bancaria y de Valores (CNBV)",
+          demands:["Investigación inmediata del incidente","Devolución del dinero retenido en un plazo de 5 días hábiles","Respuesta escrita con el resultado de la investigación (7 días hábiles)"]},
+    ins:  {title:"Apelación por Rechazo de Reclamación de Seguro",recip:"Compañía Aseguradora",rt:"Departamento de Reclamaciones",auth:"la CONDUSEF y la Comisión Nacional de Seguros y Fianzas (CNSF)",
+          demands:["Revocación inmediata del rechazo del reclamo","Pago del monto total reclamado","Explicación escrita con el fundamento legal del rechazo (15 días hábiles)"]},
+    hosp: {title:"Impugnación de Cobros Médicos",recip:"Centro Médico",rt:"Director Administrativo",auth:"la COFEPRIS y el organismo regulador estatal de salud",
+          demands:["Desglose detallado de todos los cargos con códigos de procedimiento","Eliminación de cargos duplicados o no autorizados","Factura corregida en 10 días hábiles"]},
+    other:{title:"Carta de Reclamación Formal",recip:"A quien corresponda",rt:"",auth:"la autoridad reguladora competente",
+          demands:["Investigación formal del asunto","Resolución adecuada basada en los hechos","Respuesta escrita en 10 días hábiles"]},
+  },
+  paperSize:"Letter",font:"Calibri",dateLocale:"es-MX",
+},
+};
+
+// ─── STATE ──────────────────────────────────────────────────
+let lang="ja", dtype="bank", genData=null;
+
+// ─── RENDER ─────────────────────────────────────────────────
+function render(){
+  const t=D[lang];
+  document.getElementById("T-h1").innerHTML=t.h1;
+  ["sub","s1","s2","s3","tl","pl","gb","gen","rt","nd","dl"].forEach(k=>{
+    document.getElementById("T-"+k).textContent=t[k];
+  });
+  document.getElementById("sit").placeholder=t.ph;
+
+  const dtEl=document.getElementById("dtypes");
+  dtEl.innerHTML="";
+  t.types.forEach(tp=>{
+    const b=document.createElement("button");
+    b.className="dtype"+(tp.id===dtype?" on":"");
+    b.innerHTML=`<span class="dicon">${tp.icon}</span><span>${tp.label}</span>`;
+    b.onclick=()=>{dtype=tp.id;render()};
+    dtEl.appendChild(b);
+  });
+
+  const pEl=document.getElementById("presets");
+  pEl.innerHTML="";
+  t.presets.forEach(p=>{
+    const b=document.createElement("button");
+    b.className="preset";
+    b.textContent=p.label;
+    b.onclick=()=>{dtype=p.type;document.getElementById("sit").value=p.text;render();updBtn()};
+    pEl.appendChild(b);
+  });
+  updBtn();
+}
+
+function updBtn(){
+  const v=document.getElementById("sit").value.trim();
+  const btn=document.getElementById("gbtn");
+  btn.className=v.length>10?"gbtn on":"gbtn off";
+}
+
+document.getElementById("sit").addEventListener("input",updBtn);
+
+// ─── LANG ───────────────────────────────────────────────────
+function toggleLang(){document.getElementById("lmenu").classList.toggle("open")}
+function setLang(code,flag,label){
+  lang=code;
+  document.getElementById("cflag").textContent=flag;
+  document.getElementById("clabel").textContent=label;
+  document.getElementById("lmenu").classList.remove("open");
+  document.querySelectorAll(".lang-opt").forEach(b=>b.classList.remove("active"));
+  event.target.classList.add("active");
+  render();
+}
+document.addEventListener("click",e=>{
+  if(!e.target.closest(".lang-wrap"))document.getElementById("lmenu").classList.remove("open");
+});
+
+// ─── GENERATE ───────────────────────────────────────────────
+async function handleGen(){
+  const sit=document.getElementById("sit").value.trim();
+  if(sit.length<10)return;
+  const t=D[lang], cfg=t.cfg[dtype];
+  showScr("load");
+
+  const sys=`You are an expert legal document writer. Generate a formal complaint/appeal letter in the SAME LANGUAGE as the user input.
+
+Use this exact structure:
+- Right-aligned date
+- Recipient name and title
+- Blank lines for sender info with underscores: Name: ___ / Address: ___ / Phone: ___
+- RE: line with document title
+- Formal salutation
+- Overview section with ALL facts from user
+- Demands section numbered 1. 2. 3.
+- Escalation notice mentioning ${cfg.auth}
+- Closing with signature line: _______________
+
+Return ONLY the document text. No markdown formatting. Use formal language.`;
+
+  const usr=`Document: ${cfg.title}
+Recipient: ${cfg.recip} / ${cfg.rt}
+Authority if unresolved: ${cfg.auth}
+Suggested demands: ${cfg.demands.join(" | ")}
+Situation: ${sit}`;
+
+  try{
+    const r=await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1500,system:sys,messages:[{role:"user",content:usr}]})
+    });
+    const d=await r.json();
+    const txt=d.content?.[0]?.text||"";
+    genData={txt,cfg,t};
+    showPreview(txt);
+    showScr("res");
+  }catch(e){
+    const txt=buildTpl(lang,cfg,sit,t);
+    genData={txt,cfg,t};
+    showPreview(txt);
+    showScr("res");
+  }
+}
+
+// ─── TEMPLATE FALLBACK ──────────────────────────────────────
+function buildTpl(lang,cfg,sit,t){
+  const d=new Date().toLocaleDateString(t.dateLocale,{year:"numeric",month:"long",day:"numeric"});
+  const dem=cfg.demands.map((x,i)=>`${i+1}. ${x}`).join("\n");
+  if(lang==="ja") return `${d}\n\n${cfg.recip}\n${cfg.rt}\n\n氏名：＿＿＿＿＿＿＿＿＿＿\n住所：＿＿＿＿＿＿＿＿＿＿\n電話：＿＿＿＿＿＿＿＿＿＿\n\n${cfg.title}\n\n【事案の概要】\n${sit}\n\n【請求事項】\n${dem}\n\n【解決しない場合の対応】\n本件が誠実に解決されない場合は、${cfg.auth}への正式な申し立てを行う予定です。迅速かつ誠意ある対応をお願いいたします。\n\n＿＿＿＿＿＿＿＿＿（署名）\n\n以上`;
+  if(lang==="es") return `${d}\n\n${cfg.recip}\n${cfg.rt}\n\nNombre: _______________\nDomicilio: _______________\nTeléfono: _______________\n\nRE: ${cfg.title}\n\nEstimado/a ${cfg.rt}:\n\nPor medio de la presente, le expongo lo siguiente:\n\n${sit}\n\nPor lo anterior, solicito formalmente:\n${dem}\n\nEn caso de no obtener respuesta satisfactoria en 10 días hábiles, presentaré queja formal ante ${cfg.auth}.\n\nAtentamente,\n\n_______________\n(Firma y nombre)`;
+  return `${d}\n\n${cfg.recip}\n${cfg.rt}\n\nName: _______________\nAddress: _______________\nPhone: _______________\n\nRE: ${cfg.title}\n\nDear ${cfg.rt},\n\nI am writing to formally address the following matter:\n\n${sit}\n\nI therefore formally demand:\n${dem}\n\nIf this matter is not resolved within 30 days, I will file a formal complaint with ${cfg.auth}.\n\nSincerely,\n\n_______________\n(Signature)`;
+}
+
+// ─── PREVIEW ────────────────────────────────────────────────
+function showPreview(txt){
+  const lines=txt.split("\n");
+  let html="";
+  lines.forEach(raw=>{
+    const l=raw.trim();
+    if(!l){html+="<br>";return}
+    if(l.startsWith("【")&&l.endsWith("】")){html+=`<div class="pvh">${l}</div>`;return}
+    if(/^RE:|^Asunto:|^件名:/.test(l)){html+=`<div class="pvh">${l}</div>`;return}
+    if(/^[1-9][.．]/.test(l)){html+=`<div class="pvli">${l}</div>`;return}
+    if(/^(Dear|Estimado|敬启者|〇〇)/.test(l)||/殿$/.test(l)||/御中$/.test(l)){html+=`<div class="pvrecip">${l}</div>`;return}
+    if(/^(Sincerely|Atentamente|以上|敬具)/.test(l)){html+=`<div class="pvend">${l}</div>`;return}
+    if(/^___/.test(l)){html+=`<div style="margin-top:8px">${l}</div>`;return}
+    html+=`<div class="pvp">${l}</div>`;
+  });
+  document.getElementById("preview").innerHTML=html;
+}
+
+// ─── DOWNLOAD DOCX ──────────────────────────────────────────
+async function dlDocx(){
+  if(!genData)return;
+  const {txt,cfg,t}=genData;
+  const {Document,Packer,Paragraph,TextRun,AlignmentType,BorderStyle}=docx;
+
+  const isUS=t.paperSize==="Letter";
+  const W=isUS?12240:11906, H=isUS?15840:16838;
+  const FONT=t.font;
+  const lines=txt.split("\n");
+  const children=[];
+
+  lines.forEach((raw,i)=>{
+    const l=raw.trim();
+    if(!l){children.push(new Paragraph({spacing:{after:120},children:[]}));return}
+
+    // Section header
+    if((l.startsWith("【")&&l.endsWith("】"))||(l.startsWith("RE:")||l.startsWith("Asunto:"))){
+      children.push(new Paragraph({spacing:{before:280,after:120},
+        children:[new TextRun({text:l,bold:true,size:24,font:FONT})]}));
+      return;
+    }
+    // Numbered demands
+    if(/^[1-9][.．]/.test(l)){
+      children.push(new Paragraph({spacing:{after:100},indent:{left:480},
+        children:[new TextRun({text:l,size:22,font:FONT})]}));
+      return;
+    }
+    // Title line
+    if(l===cfg.title){
+      children.push(new Paragraph({alignment:AlignmentType.CENTER,
+        spacing:{before:360,after:360},
+        border:{bottom:{style:BorderStyle.SINGLE,size:6,color:"222222",space:4}},
+        children:[new TextRun({text:l,bold:true,size:30,font:FONT})]}));
+      return;
+    }
+    // Date (right-aligned, first non-empty lines)
+    if(i<3&&/\d{4}|令和|enero|enero|January|February|March|April|May|June/.test(l)){
+      children.push(new Paragraph({alignment:AlignmentType.RIGHT,
+        spacing:{after:80},
+        children:[new TextRun({text:l,size:22,font:FONT})]}));
+      return;
+    }
+    // Signature line
+    if(/^_{3,}/.test(l)){
+      children.push(new Paragraph({spacing:{before:400,after:80},
+        children:[new TextRun({text:l,size:22,font:FONT})]}));
+      return;
+    }
+    // Recipient (bold)
+    if(/御中$|殿$/.test(l)||(i<8&&l===cfg.recip)){
+      children.push(new Paragraph({spacing:{after:60},
+        children:[new TextRun({text:l,bold:true,size:24,font:FONT})]}));
+      return;
+    }
+    // Default
+    children.push(new Paragraph({spacing:{after:160},indent:{firstLine:360},
+      children:[new TextRun({text:l,size:22,font:FONT})]}));
+  });
+
+  const doc2=new Document({sections:[{
+    properties:{page:{size:{width:W,height:H},margin:{top:1440,right:1440,bottom:1440,left:1440}}},
+    children
+  }]});
+
+  const blob=await Packer.toBlob(doc2);
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download=`${cfg.title.replace(/\s+/g,"_")}.docx`;
+  a.click();
+}
+
+// ─── NAV ────────────────────────────────────────────────────
+function showScr(n){
+  ["input","load","res"].forEach(s=>document.getElementById("scr-"+s).classList.toggle("hidden",s!==n));
+}
+function goBack(){showScr("input");genData=null}
+
+render();
+</script>
+</body>
+</html>
